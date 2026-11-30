@@ -2,8 +2,13 @@
 # Extra probes run by the central smoke job: IMAGE, CONTAINER and PORTS are set; no secrets are available.
 set -euo pipefail
 base="http://127.0.0.1:9117"
-code=$(curl -s -o /dev/null -w '%{http_code}' "${base}/UI/Dashboard")
-[ "${code}" = "200" ] || { echo "smoke.sh: GET /UI/Dashboard returned ${code}, expected 200" >&2; exit 1; }
+# Dashboard is behind a cookie flow even without an admin password (Login -> TestCookie -> Login?cookiesChecked=1 -> Dashboard),
+# so follow redirects with a cookie jar (flow read from UIController.cs; the first CI sample showed 302 without it).
+jar=$(mktemp)
+trap 'rm -f "${jar}"' EXIT
+code=$(curl -s -L --max-redirs 8 -c "${jar}" -b "${jar}" -o /dev/null -w '%{http_code} %{url_effective}' "${base}/UI/Dashboard")
+echo "smoke.sh: dashboard flow ended at: ${code}"
+case "${code}" in "200 "*/UI/Dashboard) ;; *) echo "smoke.sh: dashboard flow did not end with 200 at /UI/Dashboard: ${code}" >&2; exit 1 ;; esac
 body=$(curl -fsS "${base}/health")
 case "${body}" in *OK*) ;; *) echo "smoke.sh: /health body did not contain OK: ${body}" >&2; exit 1 ;; esac
 # the app must have created its settings in the /config volume (proves --DataFolder=/config and UID 99:100 write access)
