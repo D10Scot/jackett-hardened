@@ -1,0 +1,5 @@
+# NuGet packages that ship no licence text and declare no SPDX expression, so the image cannot carry one (STANDARD 9.1).
+# Format: <lowercase package id> <reason>. Each entry must also be recorded in docs/known-defects.md.
+# collect-licenses.sh fails on a package without licence text that is not listed here, and on a listed package that no longer needs it.
+flaresolverrsharp licenseUrl-only (points at the project LICENSE on GitHub, not a pinned version); nuspec has no licence expression or copyright (UD-007)
+dotnet4.socksproxy licenseUrl-only (points at a README.md, not a licence); nuspec has no licence expression (UD-007)

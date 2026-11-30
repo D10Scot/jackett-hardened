@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # renovate: datasource=github-tags depName=Jackett/Jackett versioning=semver
-ARG APP_VERSION=v0.25.57
-ARG APP_COMMIT=4ff11ca6dc23d5b975773086286c493036e368e1
+ARG APP_VERSION=v0.25.24
+ARG APP_COMMIT=9a143bd2902b7095814c3e639870ba7fe8682a5c
 
 # Stage 1: fetch the pinned upstream source and fail unless the tag still resolves to APP_COMMIT (upstream tags are
 # lightweight and unsigned, so the commit pin is the integrity anchor). Also cut the GPLv2 source archive that ships in the image.
@@ -10,7 +10,7 @@ ARG APP_VERSION
 ARG APP_COMMIT
 WORKDIR /src
 RUN git clone --depth 1 --branch "${APP_VERSION}" https://github.com/Jackett/Jackett.git . \
- && test "$(git rev-parse HEAD)" = "${APP_COMMIT}" \
+ && { test "$(git rev-parse HEAD)" = "${APP_COMMIT}" || { echo "APP_COMMIT mismatch: tag ${APP_VERSION} resolves to $(git rev-parse HEAD), pinned ${APP_COMMIT}" >&2; exit 1; }; } \
  && git archive --format=zip --prefix="jackett-${APP_VERSION}/" -o /jackett-source.zip HEAD \
  && rm -rf .git
 
@@ -36,14 +36,15 @@ RUN case "${TARGETARCH}" in amd64) rid=linux-x64 ;; arm64) rid=linux-arm64 ;; *)
     "-p:TargetFrameworks=net10.0" \
     "-p:Version=${v}" "-p:AssemblyVersion=${v}" "-p:FileVersion=${v}" "-p:InformationalVersion=${v}" \
     -p:Deterministic=true -p:ContinuousIntegrationBuild=true -o /out/app \
- && test -s /out/app/jackett.dll \
+ && { test -s /out/app/jackett.dll || { echo "publish produced no /out/app/jackett.dll" >&2; exit 1; }; } \
  && find /out/app/runtimes -mindepth 1 -maxdepth 1 ! -name "${rid}" -exec rm -rf {} + \
- && rm -f /out/app/*.pdb /out/app/web.config \
- && find /out/app/runtimes -type f > /out/app-native-files.txt
-# Licence notices of every restored NuGet package (STANDARD 9.1), the GPLv2 source-offer text, and the empty volume mount point.
+ && rm -f /out/app/*.pdb /out/app/web.config
+# Licence notices of every restored NuGet package (STANDARD 9.1): a shipped licence file, else the SPDX text from licenses/spdx plus the
+# nuspec copyright. scripts/collect-licenses.sh fails the build for a package with no licence text that is not in licenses/nuget-exceptions.txt.
+COPY scripts/collect-licenses.sh /scripts/collect-licenses.sh
+COPY licenses/ /licenses/
 RUN mkdir -p /out/licenses /out/rootfs/config /out/doc \
- && find /nuget -type f \( -iname 'LICENSE*' -o -iname 'LICENCE*' -o -iname 'NOTICE*' -o -iname 'COPYING*' -o -name '*.nuspec' \) > /tmp/lics \
- && while read -r f; do install -D -m 0444 "${f}" "/out/licenses/${f#/nuget/}"; done < /tmp/lics \
+ && /scripts/collect-licenses.sh /nuget /licenses/spdx /licenses/nuget-exceptions.txt /out/licenses \
  && printf '%s\n' \
     "Jackett ${APP_VERSION} is licensed under the GNU General Public License, version 2 (see LICENSE)." \
     "" \

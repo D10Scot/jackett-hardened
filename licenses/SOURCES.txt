@@ -1,0 +1,8 @@
+SPDX licence texts (plain text, no template markup), copied unmodified from
+https://raw.githubusercontent.com/spdx/license-list-data/v3.27.0/text/<id>.txt
+The files are committed, so the image never fetches licence text at build time. sha256:
+  074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff  Apache-2.0.txt
+  f32fb3b417a194167cfad068223fc975ba96c5960513a10f66a3c28720aec1df  BSD-2-Clause.txt
+  5a93d5831e1297ab10fe643e1a631e83be392896da14ee2951285a79012df69d  BSD-3-Clause.txt
+  b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5  MIT.txt
+  0bdebfeda07d45dada625ae1317c6f833186e798b171d0db640bcf32e92a8240  Unlicense.txt
