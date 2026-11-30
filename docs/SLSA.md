@@ -1,0 +1,14 @@
+# SLSA statement
+
+- **Mode:** S (source build). Upstream is public GPL-2.0 C#/.NET source. DHI has no jackett image (Mode W impossible: `dhi.io/jackett` returns 404) and upstream's release tarballs carry no checksum, signature or attestation (Mode R would be strictly weaker and would ship upstream's self-contained runtime).
+- **SLSA claim:** Designed for L3, not observed: no image has been published and verified yet.
+  Publishing runs only from `main`, so nothing is observable until the first pull request merges.
+- **Upstream assurance:** DHI base images (`dhi.io/git` for the clone, `dhi.io/dotnet` SDK for the build, `dhi.io/aspnetcore` for the runtime) are checked on every build against their SLSA Build L3 provenance and verification summary (see the `verify-bases` job summary). The upstream project is pinned by commit (`APP_COMMIT`; the build fails if tag `APP_VERSION` stops resolving to it). Upstream tags are lightweight and unsigned, release commits are unsigned, there are no GitHub attestations and no checksum file: upstream source integrity is "pinned commit" only, and upstream makes no SLSA claim (OpenSSF Scorecard 4.5 on 2026-11-23, Signed-Releases 0, Pinned-Dependencies 0).
+- **Dependencies:** NuGet packages restore with `dotnet restore --locked-mode` against lock files committed in `locks/` (upstream commits none), so every package version and SHA-512 content hash is pinned; NuGet repository-signature verification is forced on (`DOTNET_NUGET_SIGNATURE_VERIFICATION=true`). Build-time trust, not an SLSA claim.
+- **Why not a higher mode:** Mode S is the highest. The application is framework-dependent: the .NET runtime comes from the DHI aspnetcore image (DHI L3), not from upstream's NuGet runtime packs.
+- **Carried prebuilt:** `Mono.Posix` 7.1.0-final.1.21458.1 ships a prebuilt `libMono.Unix.so` from NuGet that is not built from source here (dead code under `--NoUpdates`, see known-defects UD-005).
+- **Deviations:** see [known-defects.md](known-defects.md).
+
+Signing and attestation happen only inside `D10Scot/hardened-images/.github/workflows/publish-image.yml`,
+on GitHub-hosted runners, keyless via GitHub OIDC. This repository can influence the build only
+through the declared inputs of that workflow.

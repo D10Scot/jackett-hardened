@@ -1,0 +1,33 @@
+# Known defects
+
+## Upstream defects carried
+
+| ID | Defect | Evidence (file:line or run URL) | Impact | Status | Since |
+| --- | --- | --- | --- | --- | --- |
+| UD-001 | Jackett has no admin password by default (`AdminPassword` unset in ServerConfig); anyone who can reach 9117 gets the UI and API-key management. | `_notes/jackett-research.md` (runtime section); ServerConfig.cs | Unauthenticated LAN exposure if the port is published. | open, mitigate: set an admin password at first start and publish 9117 only on a trusted network | 2026-11-30 |
+| UD-002 | Upstream signs nothing: lightweight tags, unsigned release commits, no checksum file, no GitHub attestations, built on Azure Pipelines. | `gh api repos/Jackett/Jackett/attestations/sha256:c9a121b0...` returned 404 (2026-11-30); azure-pipelines.yml:628-636 | Source integrity is "pinned commit" only. | open (upstream) | 2026-11-30 |
+| UD-003 | Vendored browser libraries with known advisories, invisible to image scanners (no `package.json`): Handlebars 3.0.3 (4 CRITICAL and 5 HIGH per OSV), Moment 2.10.6 (2 HIGH), DataTables 1.10.13 (1 HIGH), Bootstrap 3.3.4 (7 MODERATE). | `src/Jackett.Common/Content/libs/*` file headers; api.osv.dev query, 2026-11-30 | Run in the browser, not in the container; the Handlebars criticals mostly need attacker-controlled templates. Not gated because the scan cannot see them; recorded here instead of hidden. | open (upstream), decision on gating pending (see README open questions) | 2026-11-30 |
+| UD-004 | Upstream commits no NuGet lock file, `global.json` or `nuget.config`; csproj files changed 13 times in 90 days against 94 releases. | `find` over v0.25.57 tree; commits API | Locked restore fails when a bump changes a `PackageReference` until `scripts/gen-lock.sh` is run (KD-003). | accepted | 2026-11-30 |
+| UD-005 | `Mono.Posix` 7.1.0-final.1.21458.1 includes a prebuilt `libMono.Unix.so` from NuGet, not built from source. Its only caller is `FilePermissionService.MakeFileExecutable`, reached only from the updater, which `--NoUpdates` disables. | `src/Jackett.Common/Services/UpdateService.cs:81-83,307-328` | A carried prebuilt binary in the image; unreachable at runtime. | accepted | 2026-11-30 |
+| UD-006 | Indexer definitions (590 YAML files) ship inside each release, so site fixes reach this image only after the 7-day release age plus the weekly Renovate schedule. | `Definitions/` in the published app | Indexer breakage can persist 7 to 14 days after upstream fixes it. | accepted; shortening the age needs a standard amendment, not a local override | 2026-11-30 |
+| KD-001 | No `HEALTHCHECK`: STANDARD 9.1 says SHOULD use the app binary, but Jackett has no probe mode and the image has no shell or curl. | `src/Jackett.Common/Models/Config/ConsoleOptions.cs` has no health flag | Orchestrators cannot see liveness from the image alone; the smoke test probes `/health`. | accepted | 2026-11-30 |
+
+## Deviations from STANDARD.md
+
+None. `hardening.yaml` `exceptions` is empty.
+
+| ID | Defect | Evidence (file:line or run URL) | Impact | Status | Since |
+| --- | --- | --- | --- | --- | --- |
+
+## Known gaps and unobserved claims
+
+These are not exceptions to a checked rule.
+
+| ID | Defect | Evidence (file:line or run URL) | Impact | Status | Since |
+| --- | --- | --- | --- | --- | --- |
+| KD-002 | Renovate preset reference and the caller `# vX.Y.Z` comments use `v0.0.0`: the central repo has no release tag yet and its PR is not merged. Workflows are pinned to central PR-branch head `95b140a1f87e5d61e8f87c9a2d9cecb8a5322592`, not a commit on central `main` (checker C03 online flags this, so `lint / result` is expected red). | `.github/workflows/*.yml`, `renovate.json` | Renovate cannot resolve the preset, so patch automation is inactive until central is merged and tagged; repin then. | open, blocked on central PR | 2026-11-30 |
+| KD-003 | Lock-file drift is not fully automated: when a Renovate PR changes a `PackageReference`, `dotnet restore --locked-mode` fails and a human runs `scripts/gen-lock.sh` (inside the pinned DHI SDK image) and pushes the result to the PR branch. Expected about twice a month. | `scripts/gen-lock.sh`, `scripts/dotnet-restore.sh` | A red Renovate PR needs manual action; nothing unlocked ever restores. | accepted, central decision pending | 2026-11-30 |
+| KD-004 | The build base is `dhi.io/dotnet:...-sdk-debian13`, not a `-dev` tag (DHI names its .NET build images `-sdk`), and the clone stage uses `dhi.io/git:...-dev`. Both are DHI images covered by the verify-bases gate. | `Dockerfile` | STANDARD 6.1's "SHOULD use -dev" does not literally match. | accepted | 2026-11-30 |
+| KD-005 | `USER 99:100` is chosen to match Unraid's `nobody:users`; that the existing hotio `/config` volume on the target host is owned by 99:100 was not verified (no host access). | `hardening.yaml` | A cutover may need a one-time chown of `/config`. | open, user to confirm | 2026-11-30 |
+| KD-006 | Upstream's GPL-2.0 text carries no "or later" statement in source headers; the image label uses `GPL-2.0-only` as the conservative reading. | `grep` for "GNU General Public" and "any later version" in `src` returned nothing | Label may under-state the licence. | open | 2026-11-30 |
+| KD-007 | Smoke, signature and provenance behaviour of this image is unobserved until CI runs; read-only rootfs operation (including `DOTNET_EnableDiagnostics=0` and pruned `runtimes/` directories) is design, not yet a claim. | `docs/SLSA.md` | See the PR for observed run results. | open | 2026-11-30 |

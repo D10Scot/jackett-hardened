@@ -1,0 +1,27 @@
+mode: S
+user: "99:100"            # reason: match Unraid nobody:users ownership of the existing /config volume (STANDARD 9.1); the app runs as any UID
+read_only: true
+writable:
+  - path: /config
+    type: volume
+    reason: "ServerConfig.json, Indexers/*.json, DataProtection keys and log.txt (--DataFolder=/config, the hotio layout)"
+  - path: /tmp
+    type: tmpfs
+    options: "size=64m,mode=1777"
+cap_add: []
+ports:
+  - 9117
+smoke:
+  ready:
+    http: "http://127.0.0.1:9117/health"
+    expect_status: 200
+  timeout_seconds: 120
+  env:
+    TZ: Etc/UTC
+egress:
+  build:
+    - {host: github.com, reason: "git clone of the upstream tag (commit verified against APP_COMMIT)"}
+    - {host: api.nuget.org, reason: "dotnet restore --locked-mode (lock file contentHash + NuGet repository signatures)"}
+    - {host: globalcdn.nuget.org, reason: "NuGet package downloads (CDN); unverified until the harden-runner audit sample (KD-005)"}
+build_bases: []
+exceptions: []
