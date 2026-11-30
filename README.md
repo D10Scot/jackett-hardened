@@ -66,7 +66,7 @@ This image satisfies it by carrying the source with the binary, under `/usr/shar
 - `LICENSE` (GPLv2 text) and `SOURCE.txt` (exact commit URLs and a written offer);
 - `source/jackett-<version>-source.zip`, the upstream tree at the pinned commit;
 - `build/` with the Dockerfile, scripts, NuGet lock files and `hardening.yaml` used to build it (the "scripts used to control compilation");
-- `third-party-nuget/` (licence and `.nuspec` of each restored NuGet package) and `third-party-js.md` (notices for the vendored
+- `third-party-nuget/` (licence and `.nuspec` of each restored NuGet package) and `third-party-js.md` plus `third-party-js/` (licence texts for the vendored
   browser libraries, whose licence headers also remain inside the files).
 
 This is not legal advice.

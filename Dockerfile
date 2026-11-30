@@ -43,7 +43,10 @@ RUN case "${TARGETARCH}" in amd64) rid=linux-x64 ;; arm64) rid=linux-arm64 ;; *)
 # nuspec copyright. scripts/collect-licenses.sh fails the build for a package with no licence text that is not in licenses/nuget-exceptions.txt.
 COPY scripts/collect-licenses.sh /scripts/collect-licenses.sh
 COPY licenses/ /licenses/
-RUN mkdir -p /out/licenses /out/rootfs/config /out/doc \
+COPY docs/third-party-js.md /docs/third-party-js.md
+COPY scripts/check-js-licenses.sh /scripts/check-js-licenses.sh
+RUN /scripts/check-js-licenses.sh /docs/third-party-js.md /licenses/js \
+ && mkdir -p /out/licenses /out/rootfs/config /out/doc \
  && /scripts/collect-licenses.sh /nuget /licenses/spdx /licenses/nuget-exceptions.txt /out/licenses \
  && printf '%s\n' \
     "Jackett ${APP_VERSION} is licensed under the GNU General Public License, version 2 (see LICENSE)." \
@@ -74,6 +77,7 @@ COPY --from=build --chown=99:100 /out/doc/SOURCE.txt /usr/share/doc/jackett/SOUR
 COPY --from=src --chown=99:100 /jackett-source.zip /usr/share/doc/jackett/source/jackett-${APP_VERSION}-source.zip
 COPY --from=build --chown=99:100 /out/licenses/ /usr/share/doc/jackett/third-party-nuget/
 COPY --chown=99:100 docs/third-party-js.md /usr/share/doc/jackett/third-party-js.md
+COPY --chown=99:100 licenses/js/ /usr/share/doc/jackett/third-party-js/
 COPY --chown=99:100 Dockerfile hardening.yaml /usr/share/doc/jackett/build/
 COPY --chown=99:100 scripts/ /usr/share/doc/jackett/build/scripts/
 COPY --chown=99:100 locks/ /usr/share/doc/jackett/build/locks/

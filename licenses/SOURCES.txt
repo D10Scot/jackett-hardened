@@ -6,3 +6,17 @@ The files are committed, so the image never fetches licence text at build time. 
   5a93d5831e1297ab10fe643e1a631e83be392896da14ee2951285a79012df69d  BSD-3-Clause.txt
   b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5  MIT.txt
   0bdebfeda07d45dada625ae1317c6f833186e798b171d0db640bcf32e92a8240  Unlicense.txt
+
+licenses/js/ (vendored browser libraries) and licenses/nuget-supplied/: fetched 2026-11-30 from raw.githubusercontent.com, provenance in the header of
+each nuget-supplied file and in docs/third-party-js.md. sha256:
+  6bc4df63ae3aed15e88c0ec2b6e069576d01dd6d0885d474246fdcc1717fa111  js/bootstrap-3.3.4.LICENSE
+  5eec2da8b65d96e6bf8320a528df157552a9010c0326287cb4da51330e4b161c  js/bootstrap-multiselect.LICENSE
+  28d9aea0075c932ba7d8ee141975542e3c2a4dda5dcadc693bbd2d01576249de  js/bootstrap-notify-3.0.2.LICENSE
+  c6a873f21550ed804f76013c36e14225704c1aa551fdb870e0c626eb91c19247  js/datatables-1.10.13.LICENSE
+  d222a3f414e2a6a86f026aaead2f9e2802ed509b88eac4ce8d69b2830efb4776  js/filesize-3.1.2.LICENSE
+  3fa977cc9b64545aad0a090ac8ba63e51135cfafa6054380991834294b5ad5ae  js/handlebars-3.0.3.LICENSE
+  d4db9ebe6f29f5168eac45ad713f055623ac5d0dcd5ba92da23d650ae012020d  js/jquery-3.6.0.LICENSE.txt
+  a6088a8d05ae5fccba8c0f0b4c2a41685b4461d641bd5be99404540e3ca72ad7  js/moment-2.10.6.LICENSE
+  42a953dfd7bcf4538c1d9a91e037eff9154153dd24409daa86598fae72464370  js/tagify.LICENSE
+  30537164468a8e1e6c933f9096f70a205203ee4cdf9a1dabb5b1241f9877d885  nuget-supplied/dotnet4.socksproxy.LICENSE
+  609758ffbbc16bfbd791b95240d9e31b63870c528c3b49b1934a5e2ac994ba09  nuget-supplied/flaresolverrsharp.LICENSE

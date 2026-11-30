@@ -1,0 +1,8 @@
+DotNet4.SocksProxy 1.4.0.1 - licence basis supplied by the packaging repository (the package ships no licence file).
+The nuspec says: <copyright>Copyright 2016</copyright>, <licenseUrl>https://github.com/lloydsparkes/SocksWebProxy/README.md</licenseUrl>.
+That README (https://github.com/lloydsparkes/SocksWebProxy/blob/master/README.md, fetched 2026-11-30) states, verbatim:
+
+  "If you are developing and distributing open source applications under the GPL License, then you are free to use this project under the GPL License."
+
+Jackett is GPL-2.0 and this image ships the GPL-2.0 text (/usr/share/doc/jackett/LICENSE); the image uses this package under that grant.
+The same README offers separate commercial terms; none are used here.

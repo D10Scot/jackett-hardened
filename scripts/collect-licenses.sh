@@ -12,7 +12,8 @@ url_to_spdx() {
     *) echo "" ;;
   esac
 }
-fail=0; n=0; rendered=0; excepted=0
+supplied="$(dirname "${exc}")/nuget-supplied"
+fail=0; n=0; rendered=0; excepted=0; supplied_n=0
 shopt -s nullglob nocaseglob
 for pdir in "${cache}"/*/*/; do
   pdir=${pdir%/}; ver=${pdir##*/}; id=${pdir%/*}; id=${id##*/}
@@ -40,6 +41,10 @@ for pdir in "${cache}"/*/*/; do
       chmod 0444 "${dest}/LICENSE-${expr}.txt"; rendered=$((rendered+1)); have=1
     fi
   fi
+  # A licence text committed in licenses/nuget-supplied/<id>.LICENSE (verbatim upstream text or the upstream licence grant, with provenance).
+  if [ "${have}" = 0 ] && [ -s "${supplied}/${id}.LICENSE" ]; then
+    install -m 0444 "${supplied}/${id}.LICENSE" "${dest}/LICENSE-supplied.txt"; have=1; supplied_n=$((supplied_n+1))
+  fi
   if [ "${have}" = 0 ]; then
     if grep -q -i "^${id} " "${exc}"; then excepted=$((excepted+1)); echo "collect-licenses: ${id} ${ver}: no licence text (listed exception)" >&2
     else echo "collect-licenses: ${id} ${ver}: NO LICENCE TEXT (no file, no SPDX text for expression '${expr:-none}') and not an exception" >&2; fail=1; fi
@@ -48,5 +53,5 @@ for pdir in "${cache}"/*/*/; do
   fi
 done
 [ "${n}" -gt 0 ] || { echo "collect-licenses: no packages found in ${cache}" >&2; exit 1; }
-echo "collect-licenses: ${n} packages, ${rendered} rendered from SPDX, ${excepted} excepted"
+echo "collect-licenses: ${n} packages, ${rendered} rendered from SPDX, ${supplied_n} supplied, ${excepted} excepted"
 exit "${fail}"
