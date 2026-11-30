@@ -1,0 +1,4 @@
+# NuGet packages that ship no licence text and declare no SPDX expression, and for which no text could be supplied (STANDARD 9.1).
+# Format: <lowercase package id> <reason>. A 9.1 gap listed here must ALSO be a dated entry in hardening.yaml exceptions (rule/reason/expires) and in docs/known-defects.md.
+# collect-licenses.sh fails on a package without licence text that is neither in licenses/nuget-supplied/ nor listed here, and on a listed package that no longer needs it.
+# Currently empty: FlareSolverrSharp and DotNet4.SocksProxy are covered by licenses/nuget-supplied/.
