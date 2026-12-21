@@ -10,6 +10,8 @@ Runs as `99:100` on a read-only root filesystem with all capabilities dropped. T
 Docker Hardened Images `aspnetcore` base; Jackett itself is compiled here from the pinned upstream commit with
 locked NuGet restore (not upstream's self-contained binaries).
 
+**No image has been published yet**, so the commands below do not work until the first publish from `main`.
+
 ## Run
 
 ```bash
@@ -29,17 +31,43 @@ Data lives in `/config` directly (`ServerConfig.json`, `Indexers/`, `DataProtect
 The image starts Jackett with `--NoUpdates --NoRestart --ListenPublic --DataFolder=/config`; self-update is disabled and a
 read-only rootfs would block it anyway. Update by pulling a new image.
 
+## Compose
+
+```yaml
+services:
+  jackett:
+    image: ghcr.io/d10scot/jackett:latest
+    read_only: true
+    user: "99:100"
+    cap_drop: [ALL]
+    security_opt:
+      - "no-new-privileges:true"
+    tmpfs:
+      - "/tmp:size=64m,mode=1777"
+    volumes:
+      - "jackett-config:/config"
+    ports:
+      - "127.0.0.1:9117:9117"
+volumes:
+  "jackett-config":
+```
+
 Verify before running: [docs/VERIFY.md](docs/VERIFY.md).
 
 ## How patches arrive
 
-Renovate (shared preset `renovate/image.json`) opens pull requests for base digests, the upstream
-version and GitHub Actions after a 7-day minimum release age. Base digest and patch bumps automerge
-once the required checks are green; minor, major and Action bumps wait for review. A weekly rebuild
-and rescan covers the gaps between bumps. Upstream releases about daily, so expect roughly one bump PR a week,
-7 to 14 days behind upstream (indexer fixes arrive with that lag).
+**Patch automation is not active yet.** Renovate runs from the central repository and is in dry run: it logs what it would
+do and opens no pull request. Until that changes, pins are bumped by hand.
+
+Once it is active, Renovate (shared preset `renovate/image.json`) opens pull requests for base digests, the upstream
+version and GitHub Actions. Ordinary updates wait out a 7-day minimum release age; Docker Hardened Image digests and
+security updates do not. Base digest and app patch bumps automerge once the required checks are green; minor, major,
+Action and security bumps wait for review. Upstream releases about daily, so this image normally runs one to two weeks
+behind it (indexer fixes arrive with that lag).
 When a bump changes a NuGet `PackageReference`, locked restore fails on the PR; run `scripts/gen-lock.sh` and push the
 regenerated `locks/` (see known defect KD-003).
+
+Every input is pinned, so the weekly rebuild does not pick up new versions by itself.
 
 ## Differences from the upstream images
 
@@ -51,9 +79,10 @@ regenerated `locks/` (see known defect KD-003).
 
 ## Open questions for the maintainer
 
-1. Confirm the PUID:PGID that owns the existing `/config` on the target host (99:100 assumed, KD-005).
-2. Feed the vendored JS libraries (UD-003) to the scan gate (turns it red until reasoned exceptions are approved) or keep them recorded only?
-3. Accept manual `scripts/gen-lock.sh` on the roughly two Renovate PRs a month that change NuGet references?
+1. The vulnerability gate is red on YamlDotNet 18.1.1 (UD-009): wait for upstream, or approve a dated exception?
+2. Confirm the PUID:PGID that owns the existing `/config` on the target host (99:100 assumed, KD-005).
+3. Feed the vendored JS libraries (UD-003) to the scan gate (turns it red until reasoned exceptions are approved) or keep them recorded only?
+4. Accept manual `scripts/gen-lock.sh` on the roughly two Renovate PRs a month that change NuGet references?
 
 ## Licence and source
 

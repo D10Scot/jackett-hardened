@@ -12,6 +12,8 @@ url_to_spdx() {
     *) echo "" ;;
   esac
 }
+# exact, case-insensitive match on the first field (a package id contains '.', which is a wildcard to a regex).
+listed() { awk -v id="$1" 'tolower($1) == tolower(id) { f = 1 } END { exit !f }' "${exc}"; }
 supplied="$(dirname "${exc}")/nuget-supplied"
 fail=0; n=0; rendered=0; excepted=0; supplied_n=0
 shopt -s nullglob nocaseglob
@@ -22,8 +24,12 @@ for pdir in "${cache}"/*/*/; do
   [ -f "${nuspec}" ] || { echo "collect-licenses: ${id} ${ver}: no nuspec" >&2; fail=1; continue; }
   install -m 0444 "${nuspec}" "${dest}/${id}.nuspec"
   have=0
-  for f in "${pdir}"/LICENSE* "${pdir}"/LICENCE* "${pdir}"/NOTICE* "${pdir}"/COPYING*; do
+  for f in "${pdir}"/LICENSE* "${pdir}"/LICENCE* "${pdir}"/COPYING*; do
     [ -f "${f}" ] && { install -m 0444 "${f}" "${dest}/${f##*/}"; have=1; }
+  done
+  # NOTICE files are shipped as well, but a NOTICE is not a licence text: it never satisfies the gate on its own.
+  for f in "${pdir}"/NOTICE*; do
+    [ -f "${f}" ] && install -m 0444 "${f}" "${dest}/${f##*/}"
   done
   if [ "${have}" = 0 ]; then
     expr=$(sed -n 's/.*<license type="expression">\([^<]*\)<\/license>.*/\1/p' "${nuspec}" | head -1)
@@ -46,9 +52,9 @@ for pdir in "${cache}"/*/*/; do
     install -m 0444 "${supplied}/${id}.LICENSE" "${dest}/LICENSE-supplied.txt"; have=1; supplied_n=$((supplied_n+1))
   fi
   if [ "${have}" = 0 ]; then
-    if grep -q -i "^${id} " "${exc}"; then excepted=$((excepted+1)); echo "collect-licenses: ${id} ${ver}: no licence text (listed exception)" >&2
+    if listed "${id}"; then excepted=$((excepted+1)); echo "collect-licenses: ${id} ${ver}: no licence text (listed exception)" >&2
     else echo "collect-licenses: ${id} ${ver}: NO LICENCE TEXT (no file, no SPDX text for expression '${expr:-none}') and not an exception" >&2; fail=1; fi
-  elif grep -q -i "^${id} " "${exc}"; then
+  elif listed "${id}"; then
     echo "collect-licenses: ${id} ${ver}: stale exception (licence text now present)" >&2; fail=1
   fi
 done

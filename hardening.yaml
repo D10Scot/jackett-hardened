@@ -22,6 +22,5 @@ egress:
   build:
     - {host: github.com, reason: "git clone of the upstream tag (commit verified against APP_COMMIT)"}
     - {host: api.nuget.org, reason: "dotnet restore --locked-mode (lock file contentHash + NuGet repository signatures)"}
-    - {host: globalcdn.nuget.org, reason: "NuGet package downloads (CDN); unverified until the harden-runner audit sample (KD-005)"}
 build_bases: []
 exceptions: []

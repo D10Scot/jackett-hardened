@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # renovate: datasource=github-tags depName=Jackett/Jackett versioning=semver
-ARG APP_VERSION=v0.25.24
-ARG APP_COMMIT=9a143bd2902b7095814c3e639870ba7fe8682a5c
+ARG APP_VERSION=v0.25.126
+ARG APP_COMMIT=e4d2bd7f416f183f2aa690bc297735f9b3d6e5d5
 
 # Stage 1: fetch the pinned upstream source and fail unless the tag still resolves to APP_COMMIT (upstream tags are
 # lightweight and unsigned, so the commit pin is the integrity anchor). Also cut the GPLv2 source archive that ships in the image.
-FROM dhi.io/git:2.47.3-debian13-dev@sha256:b5216e78df3feb3c90b50090d6c4e5ea20a7c57b48b20b0dc3e40a87528dae27 AS src
+FROM dhi.io/git:2.47.3-debian13-dev@sha256:d52850df4b7ebfb2e9fbd4c22c7fb3d5b9a557bf3d9ae08694b1977d0b42db98 AS src
 ARG APP_VERSION
 ARG APP_COMMIT
 WORKDIR /src
@@ -15,18 +15,18 @@ RUN git clone --depth 1 --branch "${APP_VERSION}" https://github.com/Jackett/Jac
  && rm -rf .git
 
 # Stage 2: framework-dependent publish of the server only (no updater, service, tray or tests). The runtime comes from the
-# DHI aspnetcore base, not from NuGet runtime packs. Restore is locked: locks/*.packages.lock.json carry the NuGet content
+# DHI aspnetcore base, not from NuGet runtime packs. Restore is locked: locks/<project>/packages.lock.json carry the NuGet content
 # hashes (upstream commits no lock files); regenerate with scripts/gen-lock.sh.
-FROM dhi.io/dotnet:10.0.404-sdk-debian13@sha256:fec03c2ba2c540a9e29f91c77ac3acf9cbe5cf8b3f14f4ab55193af92a159c7f AS build
+FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:4a734644e31c0578132757a39745e93f9df036e2715db8e26dfa0382e6786e71 AS build
 ARG APP_VERSION
 ARG APP_COMMIT
 ARG TARGETARCH
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_NUGET_SIGNATURE_VERIFICATION=true NUGET_PACKAGES=/nuget
 WORKDIR /src
 COPY --from=src /src/ /src/
-COPY locks/Jackett.Server.packages.lock.json /src/src/Jackett.Server/packages.lock.json
-COPY locks/Jackett.Common.packages.lock.json /src/src/Jackett.Common/packages.lock.json
-COPY locks/DateTimeRoutines.packages.lock.json /src/src/DateTimeRoutines/packages.lock.json
+COPY locks/Jackett.Server/packages.lock.json /src/src/Jackett.Server/packages.lock.json
+COPY locks/Jackett.Common/packages.lock.json /src/src/Jackett.Common/packages.lock.json
+COPY locks/DateTimeRoutines/packages.lock.json /src/src/DateTimeRoutines/packages.lock.json
 COPY scripts/dotnet-restore.sh /scripts/dotnet-restore.sh
 RUN /scripts/dotnet-restore.sh /src locked
 # Portable (RID-less) publish: one lock file set serves both arches. Only the matching linux native assets are kept.
@@ -62,7 +62,7 @@ RUN /scripts/check-js-licenses.sh /docs/third-party-js.md /licenses/js \
     "source is available from the URLs above, or on request via a GitHub issue at the packaging repository." \
     > /out/doc/SOURCE.txt
 
-FROM dhi.io/aspnetcore:10.0.15-debian13@sha256:0f83acf55ac7499c9b46111fac6f8753ffdfec5809e115154866b9ec5311492a
+FROM dhi.io/aspnetcore:10.0.16-debian13@sha256:e6e78047cc75887e73e2bf5f46be890244da32f93fff9c5f6bb2afe459f49fd0
 ARG APP_VERSION
 ARG APP_COMMIT
 LABEL org.opencontainers.image.source="https://github.com/D10Scot/jackett-hardened" \

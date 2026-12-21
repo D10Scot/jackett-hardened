@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerate locks/*.packages.lock.json for the APP_VERSION/APP_COMMIT pinned in the Dockerfile, inside the same
+# Regenerate locks/<project>/packages.lock.json for the APP_VERSION/APP_COMMIT pinned in the Dockerfile, inside the same
 # digest-pinned DHI images the build uses. Run when a Renovate bump PR fails `dotnet restore --locked-mode`.
 # Needs: docker, already logged in to dhi.io (use a throwaway DOCKER_CONFIG; the token is never written here).
 set -euo pipefail
@@ -19,6 +19,7 @@ docker run --rm --entrypoint "" -v "${work}:/work" -v "${root}/scripts:/scripts:
   "${sdk_img}" /scripts/dotnet-restore.sh /work/src generate
 mkdir -p "${root}/locks"
 for p in Jackett.Server Jackett.Common DateTimeRoutines; do
-  cp "${work}/src/src/${p}/packages.lock.json" "${root}/locks/${p}.packages.lock.json"
+  mkdir -p "${root}/locks/${p}"
+  cp "${work}/src/src/${p}/packages.lock.json" "${root}/locks/${p}/packages.lock.json"
 done
 echo "locks regenerated for ${ver} (${commit})"
