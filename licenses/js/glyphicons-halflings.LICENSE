@@ -1,4 +1,5 @@
-Glyphicons Halflings, distributed with Bootstrap 3.3.4 under Bootstrap's MIT licence.
+Glyphicons Halflings, distributed with Bootstrap 3.3.4. That Bootstrap's MIT licence covers them is this packaging's reading:
+Bootstrap's statement below says they are available for Bootstrap free of cost and does not name a licence.
 Copyright line from the metadata of the shipped font: Copyright (c) 2014 by Jan Kovarik. All rights reserved.
 Bootstrap's statement (https://github.com/twbs/bootstrap/blob/v3.3.4/docs/_includes/components/glyphicons.html):
 "Glyphicons Halflings are normally not available for free, but their creator has made them available for Bootstrap free of cost.

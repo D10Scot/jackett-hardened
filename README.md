@@ -83,6 +83,7 @@ Every input is pinned, so the weekly rebuild does not pick up new versions by it
 2. Confirm the PUID:PGID that owns the existing `/config` on the target host (99:100 assumed, KD-005).
 3. Feed the vendored JS libraries (UD-003) to the scan gate (turns it red until reasoned exceptions are approved) or keep them recorded only?
 4. Accept manual `scripts/gen-lock.sh` on the roughly two Renovate PRs a month that change NuGet references?
+5. `binding_dark.png` ships with no notice and may be CC BY-SA 3.0 (KD-011): approve a dated exception, or have the image wait until it is resolved?
 
 ## Licence and source
 
@@ -94,7 +95,7 @@ This image satisfies it by carrying the source with the binary, under `/usr/shar
 
 - `LICENSE` (GPLv2 text) and `SOURCE.txt` (exact commit URLs and a written offer);
 - `source/jackett-<version>-source.zip`, the upstream tree at the pinned commit;
-- `build/` with the Dockerfile, scripts, NuGet lock files and `hardening.yaml` used to build it (the "scripts used to control compilation");
+- `build/` with the Dockerfile, scripts, NuGet lock files, licence files, `docs/third-party-js.md` and `hardening.yaml` used to build it (the "scripts used to control compilation");
 - `third-party-nuget/` (licence and `.nuspec` of each restored NuGet package) and `third-party-js.md` plus `third-party-js/` (licence texts for the vendored
   browser libraries, whose licence headers also remain inside the files).
 

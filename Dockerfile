@@ -54,7 +54,7 @@ RUN /scripts/check-js-licenses.sh /docs/third-party-js.md /licenses/js /out/app/
     "" \
     "Complete corresponding source, as accompanying this image (GPLv2 section 3(a)):" \
     "  source/jackett-${APP_VERSION}-source.zip    the upstream tree at commit ${APP_COMMIT}" \
-    "  build/                                      the Dockerfile, scripts, NuGet lock files and hardening.yaml used to build this image" \
+    "  build/                                      the Dockerfile, scripts, NuGet lock files, licence files, docs/third-party-js.md and hardening.yaml used to build this image" \
     "" \
     "Upstream: https://github.com/Jackett/Jackett/tree/${APP_COMMIT}" \
     "Packaging: https://github.com/D10Scot/jackett-hardened (the exact packaging commit is in the signed provenance of this image)." \
