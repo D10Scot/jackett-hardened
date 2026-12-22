@@ -21,7 +21,8 @@ FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:4a734644e31c0578132757a39745e93f
 ARG APP_VERSION
 ARG APP_COMMIT
 ARG TARGETARCH
-ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_NUGET_SIGNATURE_VERIFICATION=true NUGET_PACKAGES=/nuget
+# NUGET_CERT_REVOCATION_MODE=offline: the build's egress policy refuses the CRL/OCSP hosts, and online checks only timed out (known-defects KD-010).
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_NUGET_SIGNATURE_VERIFICATION=true NUGET_CERT_REVOCATION_MODE=offline NUGET_PACKAGES=/nuget
 WORKDIR /src
 COPY --from=src /src/ /src/
 COPY locks/Jackett.Server/packages.lock.json /src/src/Jackett.Server/packages.lock.json
@@ -45,7 +46,7 @@ COPY scripts/collect-licenses.sh /scripts/collect-licenses.sh
 COPY licenses/ /licenses/
 COPY docs/third-party-js.md /docs/third-party-js.md
 COPY scripts/check-js-licenses.sh /scripts/check-js-licenses.sh
-RUN /scripts/check-js-licenses.sh /docs/third-party-js.md /licenses/js \
+RUN /scripts/check-js-licenses.sh /docs/third-party-js.md /licenses/js /out/app/Content /licenses/web-assets-own.txt \
  && mkdir -p /out/licenses /out/rootfs/config /out/doc \
  && /scripts/collect-licenses.sh /nuget /licenses/spdx /licenses/nuget-exceptions.txt /out/licenses \
  && printf '%s\n' \
@@ -81,6 +82,8 @@ COPY --chown=99:100 licenses/js/ /usr/share/doc/jackett/third-party-js/
 COPY --chown=99:100 Dockerfile hardening.yaml /usr/share/doc/jackett/build/
 COPY --chown=99:100 scripts/ /usr/share/doc/jackett/build/scripts/
 COPY --chown=99:100 locks/ /usr/share/doc/jackett/build/locks/
+COPY --chown=99:100 licenses/ /usr/share/doc/jackett/build/licenses/
+COPY --chown=99:100 docs/third-party-js.md /usr/share/doc/jackett/build/docs/
 USER 99:100
 WORKDIR /app
 ENV HOME=/tmp TZ=UTC DOTNET_EnableDiagnostics=0

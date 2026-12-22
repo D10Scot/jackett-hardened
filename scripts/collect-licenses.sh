@@ -25,7 +25,7 @@ for pdir in "${cache}"/*/*/; do
   install -m 0444 "${nuspec}" "${dest}/${id}.nuspec"
   have=0
   for f in "${pdir}"/LICENSE* "${pdir}"/LICENCE* "${pdir}"/COPYING*; do
-    [ -f "${f}" ] && { install -m 0444 "${f}" "${dest}/${f##*/}"; have=1; }
+    [ -s "${f}" ] && { install -m 0444 "${f}" "${dest}/${f##*/}"; have=1; }
   done
   # NOTICE files are shipped as well, but a NOTICE is not a licence text: it never satisfies the gate on its own.
   for f in "${pdir}"/NOTICE*; do
@@ -47,9 +47,10 @@ for pdir in "${cache}"/*/*/; do
       chmod 0444 "${dest}/LICENSE-${expr}.txt"; rendered=$((rendered+1)); have=1
     fi
   fi
-  # A licence text committed in licenses/nuget-supplied/<id>.LICENSE (verbatim upstream text or the upstream licence grant, with provenance).
-  if [ "${have}" = 0 ] && [ -s "${supplied}/${id}.LICENSE" ]; then
-    install -m 0444 "${supplied}/${id}.LICENSE" "${dest}/LICENSE-supplied.txt"; have=1; supplied_n=$((supplied_n+1))
+  # A licence text committed in licenses/nuget-supplied/<id>.<version>.LICENSE (verbatim upstream text or the upstream licence grant, with
+  # provenance). It is tied to the version it was checked against: a bumped package needs a newly checked text.
+  if [ "${have}" = 0 ] && [ -s "${supplied}/${id}.${ver}.LICENSE" ]; then
+    install -m 0444 "${supplied}/${id}.${ver}.LICENSE" "${dest}/LICENSE-supplied.txt"; have=1; supplied_n=$((supplied_n+1))
   fi
   if [ "${have}" = 0 ]; then
     if listed "${id}"; then excepted=$((excepted+1)); echo "collect-licenses: ${id} ${ver}: no licence text (listed exception)" >&2
