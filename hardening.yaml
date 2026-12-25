@@ -24,3 +24,9 @@ egress:
     - {host: api.nuget.org, reason: "dotnet restore --locked-mode (lock file contentHash + NuGet repository signatures)"}
 build_bases: []
 exceptions: []
+scan:
+  not_installed:             # upstream projects the Dockerfile never restores, publishes or ships (STANDARD 6.2)
+    - {path: src/Jackett.Test/Jackett.Test.csproj, reason: "unit tests; only Jackett.Server and the projects it references (Jackett.Common, DateTimeRoutines) are restored and published"}
+    - {path: src/Jackett.IntegrationTests/Jackett.IntegrationTests.csproj, reason: "browser integration tests; no Dockerfile stage restores or publishes it and no shipped project references it"}
+    - {path: src/Jackett.Tray/Jackett.Tray.csproj, reason: "Windows tray application; no Dockerfile stage restores or publishes it and no shipped project references it"}
+    - {path: src/Jackett.Updater/Jackett.Updater.csproj, reason: "self-updater, disabled by --NoUpdates; no Dockerfile stage restores or publishes it and no shipped project references it"}
