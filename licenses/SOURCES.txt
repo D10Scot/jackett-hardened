@@ -23,5 +23,5 @@ each nuget-supplied file and in docs/third-party-js.md. sha256:
   681a70a3921e124e9f81b7d3ba342b7d8a0e4ba1a2e15be533c7ed9d646203e5  js/font-awesome-4.3.0.font.LICENSE
   989fa36aa539b452056708402df32a5f13a45cf8c8ad53fad4d62335ab66ca9d  js/glyphicons-halflings.LICENSE
   8781bc9996713938f6baea8a10c8426f9ae06778e562fafe5353669ae6c05f07  js/normalize.css-3.0.2.LICENSE
-  30537164468a8e1e6c933f9096f70a205203ee4cdf9a1dabb5b1241f9877d885  nuget-supplied/dotnet4.socksproxy.1.4.0.1.LICENSE
+  14b0220d65c57298b8b62aa16c391166549bd867efa83aed19e47fc3bf9b6055  nuget-supplied/dotnet4.socksproxy.1.4.0.1.LICENSE
   693f7e4df602d53b536e83701799a3f05bfe72ea2f325e9bc52ee8e2971de80f  nuget-supplied/flaresolverrsharp.5.0.4.LICENSE

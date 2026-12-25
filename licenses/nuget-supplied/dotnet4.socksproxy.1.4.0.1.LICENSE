@@ -6,3 +6,37 @@ That README (https://github.com/lloydsparkes/SocksWebProxy/blob/master/README.md
 
 Jackett is GPL-2.0 and this image ships the GPL-2.0 text (/usr/share/doc/jackett/LICENSE); the image uses this package under that grant.
 The same README offers separate commercial terms; none are used here.
+
+----------------------------------------------------------------------
+Org.Mentalis.dll, shipped inside this package, is third-party code (The KPD-Team, 2002) with its own BSD-style licence.
+Source: the header of the files under Org.Mentalis/ at https://github.com/lloydsparkes/SocksWebProxy/tree/205d304e5a90c94f9a7dc8ef47e22c16f2db2c3b
+(the 13 files under Network/ProxySocket/ and Proxy/ carry the same header; read 2026-12-25). The package names no commit, so
+that this is the exact source of the shipped DLL is not verified. Header text verbatim, re-encoded as UTF-8:
+
+    Copyright © 2002, The KPD-Team
+    All rights reserved.
+    http://www.mentalis.org/
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions
+  are met:
+
+    - Redistributions of source code must retain the above copyright
+       notice, this list of conditions and the following disclaimer. 
+
+    - Neither the name of the KPD-Team, nor the names of its contributors
+       may be used to endorse or promote products derived from this
+       software without specific prior written permission. 
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+  "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+  LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+  FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL
+  THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+  INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+  (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+  SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+  HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+  STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+  OF THE POSSIBILITY OF SUCH DAMAGE.

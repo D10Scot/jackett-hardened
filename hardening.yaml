@@ -23,7 +23,10 @@ egress:
     - {host: github.com, reason: "git clone of the upstream tag (commit verified against APP_COMMIT)"}
     - {host: api.nuget.org, reason: "dotnet restore --locked-mode (lock file contentHash + NuGet repository signatures)"}
 build_bases: []
-exceptions: []
+exceptions:
+  - rule: KD-011
+    reason: "Content/binding_dark.png ships with no licence notice; accepted by the repository owner 2026-12-25, no notice shipped. The expiry is a review date chosen by the maintainer's tooling, not one the owner set."
+    expires: 2027-03-22
 scan:
   not_installed:             # upstream projects the Dockerfile never restores, publishes or ships (STANDARD 6.2)
     - {path: src/Jackett.Test/Jackett.Test.csproj, reason: "unit tests; only Jackett.Server and the projects it references (Jackett.Common, DateTimeRoutines) are restored and published"}

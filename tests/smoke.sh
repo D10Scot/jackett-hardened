@@ -20,4 +20,21 @@ if [ -n "${diff_out}" ]; then echo "smoke.sh: unexpected writes to the container
 # the self-updater must stay disabled (--NoUpdates): the process command line is the contract
 docker inspect "${CONTAINER}" --format '{{json .Config.Entrypoint}}' | grep -q -- '--NoUpdates' \
   || { echo "smoke.sh: --NoUpdates missing from the entrypoint" >&2; exit 1; }
+# /health answers 200 with no indexers at all, so assert what was loaded and which version is running, from the startup log
+want=$(sed -n 's/^ARG APP_VERSION=//p' "$(dirname "${BASH_SOURCE[0]}")/../Dockerfile")
+[ -n "${want}" ] || { echo "smoke.sh: no ARG APP_VERSION found in the Dockerfile" >&2; exit 1; }
+for _ in $(seq 1 30); do
+  logs=$(docker logs "${CONTAINER}" 2>&1)
+  case "${logs}" in *"indexers in total"*) break ;; esac
+  sleep 1
+done
+running=$(sed -n 's/.* Starting Jackett \(v[0-9.]*\).*/\1/p' <<<"${logs}" | tail -n 1)
+[ "${running}" = "${want}" ] || { echo "smoke.sh: running version '${running}' is not the pinned APP_VERSION '${want}'" >&2; exit 1; }
+# floors well under the counts at v0.25.242 (589 Cardigann, 64 native): they catch a missing set, not one lost indexer
+for floor in Cardigann:500 Native:50; do
+  kind=${floor%:*}; min=${floor#*:}
+  count=$(sed -n "s/.* Loaded \([0-9]*\) ${kind} indexers\..*/\1/p" <<<"${logs}" | tail -n 1)
+  [ "${count:-0}" -ge "${min}" ] || { echo "smoke.sh: loaded ${count:-no count of} ${kind} indexers, expected at least ${min}" >&2; exit 1; }
+done
+echo "smoke.sh: Jackett ${running}, indexer counts above the floors"
 echo "smoke.sh: ok"

@@ -54,13 +54,24 @@ volumes:
 
 Verify before running: [docs/VERIFY.md](docs/VERIFY.md).
 
+## Moving from the hotio image
+
+The container runs as `99:100`, and the whole existing config must belong to that user.
+
+1. Stop the old container.
+2. `chown -R 99:100 <path to the existing config>`
+3. Start this image with that directory mounted at `/config`.
+4. Change a setting in the UI, restart the container and confirm that the change is still there.
+
+Do not rely on `/health` to tell you the move worked: Jackett may start without your settings.
+
 ## How patches arrive
 
 **Patch automation does not reach this repository until it is on `main`.** The central self-hosted Renovate then opens
 pull requests here (shared preset `renovate/image.json`) for base digests, the upstream version and GitHub Actions; none has
 been observed yet. New branches are opened on Mondays (UTC). Ordinary updates wait out a 7-day minimum release age; Docker
-Hardened Image digests and security updates that Renovate recognises do not. Jackett's tags are lightweight, so, as read in the source of Renovate 44.264.1 (not observed
-in a run), the age is counted from the tagged commit's date, which is at or before the release time. Base digest and app patch bumps automerge once the required checks are green; minor, major,
+Hardened Image digests and security updates that Renovate recognises do not. For the Jackett version, as read in the source of Renovate 44.264.1 (not observed in a run), the age is counted from the
+later of the tagged commit's date and the release's publish time (the commit date alone if a tag has no release). Base digest and app patch bumps automerge once the required checks are green; minor, major,
 Action and security bumps wait for review. Upstream releases about daily, so this image normally runs one to two weeks behind it
 (indexer fixes arrive with that lag).
 When a bump changes a NuGet `PackageReference`, locked restore fails on the PR: run `scripts/gen-lock.sh` and push the

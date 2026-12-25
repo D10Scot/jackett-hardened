@@ -17,7 +17,7 @@ RUN git clone --depth 1 --branch "${APP_VERSION}" https://github.com/Jackett/Jac
 # Stage 2: framework-dependent publish of the server only (no updater, service, tray or tests). The runtime comes from the
 # DHI aspnetcore base, not from NuGet runtime packs. Restore is locked: locks/<project>/packages.lock.json carry the NuGet content
 # hashes (upstream commits no lock files); regenerate with scripts/gen-lock.sh.
-FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:d0bb8b789f84188ea237571e2b4efe01823bf1919e9e87f4e36b965e301b8606 AS build
+FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:322b39f70c8f8e2b262d1e91eaca5104071283e02b9ace94c84cc8546806ab75 AS build
 ARG APP_VERSION
 ARG APP_COMMIT
 ARG TARGETARCH
@@ -63,7 +63,7 @@ RUN /scripts/check-js-licenses.sh /docs/third-party-js.md /licenses/js /out/app/
     "source is available from the URLs above, or on request via a GitHub issue at the packaging repository." \
     > /out/doc/SOURCE.txt
 
-FROM dhi.io/aspnetcore:10.0.16-debian13@sha256:f013e6c84f7ce6bea09b09dd0fa4b56a2b9ecaa8b73ca04cebf1330a9be104fc
+FROM dhi.io/aspnetcore:10.0.16-debian13@sha256:bc4458fb895feba957e31f30ea3aa072e3224e5cc05f8211b496f146083b632a
 ARG APP_VERSION
 ARG APP_COMMIT
 LABEL org.opencontainers.image.source="https://github.com/D10Scot/jackett-hardened" \
