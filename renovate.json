@@ -1,4 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>D10Scot/hardened-images//renovate/image#v0.3.0"]
+  "extends": ["github>D10Scot/hardened-images//renovate/image#v0.3.0"],
+  "packageRules": [
+    {
+      "description": "Owner decision: every new Jackett version waits for the owner's approval; other updates follow the central preset",
+      "matchDepTypes": ["app"],
+      "automerge": false
+    }
+  ]
 }

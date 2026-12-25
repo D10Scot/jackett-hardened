@@ -71,9 +71,9 @@ Do not rely on `/health` to tell you the move worked: Jackett may start without 
 pull requests here (shared preset `renovate/image.json`) for base digests, the upstream version and GitHub Actions; none has
 been observed yet. New branches are opened on Mondays (UTC). Ordinary updates wait out a 7-day minimum release age; Docker
 Hardened Image digests and security updates that Renovate recognises do not. For the Jackett version, as read in the source of Renovate 44.264.1 (not observed in a run), the age is counted from the
-later of the tagged commit's date and the release's publish time (the commit date alone if a tag has no release). Base digest and app patch bumps automerge once the required checks are green; minor, major,
-Action and security bumps wait for review. Upstream releases about daily, so this image normally runs one to two weeks behind it
-(indexer fixes arrive with that lag).
+later of the tagged commit's date and the release's publish time (the commit date alone if a tag has no release). Base digest bumps automerge once the required checks are green. New Jackett versions do not: for now
+each one waits for the owner's approval (a rule in `renovate.json`). Action and security bumps also wait for review. Upstream releases about daily, so this image runs at least a week behind it, and longer
+until a bump is approved (indexer fixes arrive with that lag).
 When a bump changes a NuGet `PackageReference`, locked restore fails on the PR: run `scripts/gen-lock.sh` and push the
 regenerated `locks/` to the PR branch (known defect KD-003). If FlareSolverrSharp moved, also add its licence text for the new
 version under `licenses/nuget-supplied/`, with its hash in `licenses/SOURCES.txt`.
