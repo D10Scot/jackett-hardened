@@ -56,16 +56,16 @@ Verify before running: [docs/VERIFY.md](docs/VERIFY.md).
 
 ## How patches arrive
 
-**Patch automation is not active yet.** Renovate runs from the central repository and is in dry run: it logs what it would
-do and opens no pull request. Until that changes, pins are bumped by hand.
-
-Once it is active, Renovate (shared preset `renovate/image.json`) opens pull requests for base digests, the upstream
-version and GitHub Actions. Ordinary updates wait out a 7-day minimum release age; Docker Hardened Image digests and
-security updates do not. Base digest and app patch bumps automerge once the required checks are green; minor, major,
-Action and security bumps wait for review. Upstream releases about daily, so this image normally runs one to two weeks
-behind it (indexer fixes arrive with that lag).
-When a bump changes a NuGet `PackageReference`, locked restore fails on the PR; run `scripts/gen-lock.sh` and push the
-regenerated `locks/` (see known defect KD-003).
+**Patch automation does not reach this repository until it is on `main`.** The central self-hosted Renovate then opens
+pull requests here (shared preset `renovate/image.json`) for base digests, the upstream version and GitHub Actions; none has
+been observed yet. New branches are opened on Mondays (UTC). Ordinary updates wait out a 7-day minimum release age; Docker
+Hardened Image digests and security updates that Renovate recognises do not. Jackett's tags are lightweight, so Renovate counts the age from the tagged commit's date, which
+is at or before the release time. Base digest and app patch bumps automerge once the required checks are green; minor, major,
+Action and security bumps wait for review. Upstream releases about daily, so this image normally runs one to two weeks behind it
+(indexer fixes arrive with that lag).
+When a bump changes a NuGet `PackageReference`, locked restore fails on the PR: run `scripts/gen-lock.sh` and push the
+regenerated `locks/` to the PR branch (known defect KD-003). If FlareSolverrSharp moved, also add its licence text for the new
+version under `licenses/nuget-supplied/`, with its hash in `licenses/SOURCES.txt`.
 
 Every input is pinned, so the weekly rebuild does not pick up new versions by itself.
 
@@ -79,11 +79,10 @@ Every input is pinned, so the weekly rebuild does not pick up new versions by it
 
 ## Open questions for the maintainer
 
-1. The vulnerability gate is red on YamlDotNet 18.1.1 (UD-009): wait for upstream, or approve a dated exception?
-2. Confirm the PUID:PGID that owns the existing `/config` on the target host (99:100 assumed, KD-005).
-3. Feed the vendored JS libraries (UD-003) to the scan gate (turns it red until reasoned exceptions are approved) or keep them recorded only?
-4. Accept manual `scripts/gen-lock.sh` on the roughly two Renovate PRs a month that change NuGet references?
-5. `binding_dark.png` ships with no notice and may be CC BY-SA 3.0 (KD-011): approve a dated exception, or have the image wait until it is resolved?
+1. Confirm the PUID:PGID that owns the existing `/config` on the target host (99:100 assumed, KD-005).
+2. Feed the vendored JS libraries (UD-003) to the scan gate (turns it red until reasoned exceptions are approved) or keep them recorded only?
+3. Accept manual `scripts/gen-lock.sh` on the Renovate PRs that change NuGet references (most weeks)?
+4. `binding_dark.png` ships with no notice and is a CC BY-SA 3.0 pattern (KD-011): approve a dated exception, or have the image wait until it is resolved?
 
 ## Licence and source
 

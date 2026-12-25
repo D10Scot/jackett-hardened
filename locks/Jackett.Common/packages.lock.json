@@ -43,12 +43,9 @@
       },
       "FlareSolverrSharp": {
         "type": "Direct",
-        "requested": "[4.0.0, )",
-        "resolved": "4.0.0",
-        "contentHash": "vdB5PFOQpFldI5sMzUvhHSgGsGQAWyZoYplJSDNBeXT9E0abTnUL0/IBT3+Yjoid7ojJT3zLx072J1dC+f4xag==",
-        "dependencies": {
-          "Newtonsoft.Json": "13.0.4"
-        }
+        "requested": "[5.0.4, )",
+        "resolved": "5.0.4",
+        "contentHash": "bkYSRfK78i9vhnl55IAhDV1JJ2vWw7IJA266TGJcKLUEbsUsgbgbvgZtbBGzpp/T5Oi6EHHmHebtuugU3vKYBQ=="
       },
       "Microsoft.AspNetCore.Http": {
         "type": "Direct",
@@ -140,9 +137,9 @@
       },
       "YamlDotNet": {
         "type": "Direct",
-        "requested": "[18.1.1, )",
-        "resolved": "18.1.1",
-        "contentHash": "K/mJp2XLo+4WXQqCIQmY1wBg5rUOq/sNcVUqF5jukMswYKVVzOPMVMDTBfTCOvyLIk9CXSVemJBaIMu2aDHQIg=="
+        "requested": "[18.1.2, )",
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
       },
       "Microsoft.AspNetCore.Http.Abstractions": {
         "type": "Transitive",

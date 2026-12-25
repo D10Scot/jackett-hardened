@@ -12,4 +12,4 @@ libs/api.js Jackett's own
 libs/handlebarsextend.js Jackett's own
 libs/handlebarsmoment.js Jackett's own
 login.html Jackett's own
-binding_dark.png UNRESOLVED third-party background, see docs/known-defects.md KD-011
+binding_dark.png UNRESOLVED third-party background (Subtle Patterns, CC BY-SA 3.0), see docs/known-defects.md KD-011

@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # renovate: datasource=github-tags depName=Jackett/Jackett versioning=semver
-ARG APP_VERSION=v0.25.126
-ARG APP_COMMIT=e4d2bd7f416f183f2aa690bc297735f9b3d6e5d5
+ARG APP_VERSION=v0.25.242
+ARG APP_COMMIT=ed5914516198907a033a8cb162579a3138988ca3
 
 # Stage 1: fetch the pinned upstream source and fail unless the tag still resolves to APP_COMMIT (upstream tags are
 # lightweight and unsigned, so the commit pin is the integrity anchor). Also cut the GPLv2 source archive that ships in the image.
-FROM dhi.io/git:2.47.3-debian13-dev@sha256:d52850df4b7ebfb2e9fbd4c22c7fb3d5b9a557bf3d9ae08694b1977d0b42db98 AS src
+FROM dhi.io/git:2.47.3-debian13-dev@sha256:a47afa186cf6145ba18a8c90d388551d8b93cf749c7bf5f98692c09b68f56179 AS src
 ARG APP_VERSION
 ARG APP_COMMIT
 WORKDIR /src
@@ -17,7 +17,7 @@ RUN git clone --depth 1 --branch "${APP_VERSION}" https://github.com/Jackett/Jac
 # Stage 2: framework-dependent publish of the server only (no updater, service, tray or tests). The runtime comes from the
 # DHI aspnetcore base, not from NuGet runtime packs. Restore is locked: locks/<project>/packages.lock.json carry the NuGet content
 # hashes (upstream commits no lock files); regenerate with scripts/gen-lock.sh.
-FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:4a734644e31c0578132757a39745e93f9df036e2715db8e26dfa0382e6786e71 AS build
+FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:d0bb8b789f84188ea237571e2b4efe01823bf1919e9e87f4e36b965e301b8606 AS build
 ARG APP_VERSION
 ARG APP_COMMIT
 ARG TARGETARCH
@@ -63,7 +63,7 @@ RUN /scripts/check-js-licenses.sh /docs/third-party-js.md /licenses/js /out/app/
     "source is available from the URLs above, or on request via a GitHub issue at the packaging repository." \
     > /out/doc/SOURCE.txt
 
-FROM dhi.io/aspnetcore:10.0.16-debian13@sha256:e6e78047cc75887e73e2bf5f46be890244da32f93fff9c5f6bb2afe459f49fd0
+FROM dhi.io/aspnetcore:10.0.16-debian13@sha256:f013e6c84f7ce6bea09b09dd0fa4b56a2b9ecaa8b73ca04cebf1330a9be104fc
 ARG APP_VERSION
 ARG APP_COMMIT
 LABEL org.opencontainers.image.source="https://github.com/D10Scot/jackett-hardened" \
