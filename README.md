@@ -59,8 +59,8 @@ Verify before running: [docs/VERIFY.md](docs/VERIFY.md).
 **Patch automation does not reach this repository until it is on `main`.** The central self-hosted Renovate then opens
 pull requests here (shared preset `renovate/image.json`) for base digests, the upstream version and GitHub Actions; none has
 been observed yet. New branches are opened on Mondays (UTC). Ordinary updates wait out a 7-day minimum release age; Docker
-Hardened Image digests and security updates that Renovate recognises do not. Jackett's tags are lightweight, so Renovate counts the age from the tagged commit's date, which
-is at or before the release time. Base digest and app patch bumps automerge once the required checks are green; minor, major,
+Hardened Image digests and security updates that Renovate recognises do not. Jackett's tags are lightweight, so, as read in the source of Renovate 44.264.1 (not observed
+in a run), the age is counted from the tagged commit's date, which is at or before the release time. Base digest and app patch bumps automerge once the required checks are green; minor, major,
 Action and security bumps wait for review. Upstream releases about daily, so this image normally runs one to two weeks behind it
 (indexer fixes arrive with that lag).
 When a bump changes a NuGet `PackageReference`, locked restore fails on the PR: run `scripts/gen-lock.sh` and push the
