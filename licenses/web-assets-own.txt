@@ -1,0 +1,15 @@
+# Files under Content/ with no third-party row in docs/third-party-js.md. Format: <path> <reason>.
+# scripts/check-js-licenses.sh fails the build for a shipped file that is in neither place, and for a line here that names no shipped file.
+apple-touch-icon.png Jackett project icon
+common.js Jackett's own
+custom.css Jackett's own
+custom.js Jackett's own
+custom_mobile.css Jackett's own
+favicon.ico Jackett project icon
+index.html Jackett's own
+jacket_medium.png Jackett project image
+libs/api.js Jackett's own
+libs/handlebarsextend.js Jackett's own
+libs/handlebarsmoment.js Jackett's own
+login.html Jackett's own
+binding_dark.png third-party background (Subtle Patterns, CC BY-SA 3.0) shipped with no notice, accepted by the repository owner 2026-12-25, see docs/known-defects.md KD-011

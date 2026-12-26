@@ -1,0 +1,35 @@
+mode: S
+user: "99:100"            # reason: match Unraid nobody:users ownership of the existing /config volume (STANDARD 9.1); the app runs as any UID
+read_only: true
+writable:
+  - path: /config
+    type: volume
+    reason: "ServerConfig.json, Indexers/*.json, DataProtection keys and log.txt (--DataFolder=/config, the hotio layout)"
+  - path: /tmp
+    type: tmpfs
+    options: "size=64m,mode=1777"
+cap_add: []
+ports:
+  - 9117
+smoke:
+  ready:
+    http: "http://127.0.0.1:9117/health"
+    expect_status: 200
+  timeout_seconds: 120
+  env:
+    TZ: Etc/UTC
+egress:
+  build:
+    - {host: github.com, reason: "git clone of the upstream tag (commit verified against APP_COMMIT)"}
+    - {host: api.nuget.org, reason: "dotnet restore --locked-mode (lock file contentHash + NuGet repository signatures)"}
+build_bases: []
+exceptions:
+  - rule: KD-011
+    reason: "Content/binding_dark.png ships with no licence notice; accepted by the repository owner 2026-12-25, no notice shipped. The expiry is a review date chosen by the maintainer's tooling, not one the owner set."
+    expires: 2027-03-22
+scan:
+  not_installed:             # upstream projects the Dockerfile never restores, publishes or ships (STANDARD 6.2)
+    - {path: src/Jackett.Test/Jackett.Test.csproj, reason: "unit tests; only Jackett.Server and the projects it references (Jackett.Common, DateTimeRoutines) are restored and published"}
+    - {path: src/Jackett.IntegrationTests/Jackett.IntegrationTests.csproj, reason: "browser integration tests; no Dockerfile stage restores or publishes it and no shipped project references it"}
+    - {path: src/Jackett.Tray/Jackett.Tray.csproj, reason: "Windows tray application; no Dockerfile stage restores or publishes it and no shipped project references it"}
+    - {path: src/Jackett.Updater/Jackett.Updater.csproj, reason: "self-updater, disabled by --NoUpdates; no Dockerfile stage restores or publishes it and no shipped project references it"}
