@@ -1,7 +1,7 @@
 # jackett-hardened
 
 - **Mode:** S (source build)
-- **SLSA claim:** Designed for L3, not observed: no image has been published and verified yet.
+- **SLSA claim:** Designed for L3, not observed: the published image's signature, provenance and SBOMs verify, but claiming L3 is the repository owner's decision, not yet made.
 - **Image:** `ghcr.io/d10scot/jackett`
 
 Hardened, rebuilt-from-source packaging of [Jackett/Jackett](https://github.com/Jackett/Jackett), built by the
@@ -10,7 +10,15 @@ Runs as `99:100` on a read-only root filesystem with all capabilities dropped. T
 Docker Hardened Images `aspnetcore` base; Jackett itself is compiled here from the pinned upstream commit with
 locked NuGet restore (not upstream's self-contained binaries).
 
-**No image has been published yet**, so the commands below do not work until the first publish from `main`.
+## Status
+
+The first image was published from `main` at `3952749` (build run [51934180963](https://github.com/D10Scot/jackett-hardened/actions/runs/51934180963), amd64 and arm64):
+
+`ghcr.io/d10scot/jackett@sha256:c3e08a2c2cdbc835b6d970ef6ac2998b88f55f9c0a6989745c8891ba60522194`
+
+It was tagged `latest`, `0.25.242` and `0.25.242-3952749`. On 2026-12-26 its signature, provenance and per-platform SPDX SBOMs
+verified, and it could be pulled anonymously. A later build moves the `latest` and version tags, so pin and verify by digest.
+The repository owner waived the rest of the 7-day release age of v0.25.242 on 2026-12-26, because this was the first release.
 
 ## Run
 
@@ -67,7 +75,7 @@ Do not rely on `/health` to tell you the move worked: Jackett may start without 
 
 ## How patches arrive
 
-**Patch automation does not reach this repository until it is on `main`.** The central self-hosted Renovate then opens
+The central self-hosted Renovate is set to open
 pull requests here (shared preset `renovate/image.json`) for base digests, the upstream version and GitHub Actions; none has
 been observed yet. New branches are opened on Mondays (UTC). Ordinary updates wait out a 7-day minimum release age; Docker
 Hardened Image digests and security updates that Renovate recognises do not. For the Jackett version, as read in the source of Renovate 44.264.1 (not observed in a run), the age is counted from the
