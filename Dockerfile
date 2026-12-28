@@ -5,7 +5,7 @@ ARG APP_COMMIT=ed5914516198907a033a8cb162579a3138988ca3
 
 # Stage 1: fetch the pinned upstream source and fail unless the tag still resolves to APP_COMMIT (upstream tags are
 # lightweight and unsigned, so the commit pin is the integrity anchor). Also cut the GPLv2 source archive that ships in the image.
-FROM dhi.io/git:2.47.3-debian13-dev@sha256:a47afa186cf6145ba18a8c90d388551d8b93cf749c7bf5f98692c09b68f56179 AS src
+FROM dhi.io/git:2.47.3-debian13-dev@sha256:7e1144bc124dc6e206c60afed17fca2e54aed68aaa974f4472bf109e1e8335c8 AS src
 ARG APP_VERSION
 ARG APP_COMMIT
 WORKDIR /src
