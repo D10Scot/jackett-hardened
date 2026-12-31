@@ -63,7 +63,7 @@ RUN /scripts/check-js-licenses.sh /docs/third-party-js.md /licenses/js /out/app/
     "source is available from the URLs above, or on request via a GitHub issue at the packaging repository." \
     > /out/doc/SOURCE.txt
 
-FROM dhi.io/aspnetcore:10.0.16-debian13@sha256:4bc778ba424ff3fca2d4ced3a08d6dc0a7b236f0ce836508606b1796cab3c838
+FROM dhi.io/aspnetcore:11.0.1-debian13@sha256:4454e3ad9c1a28a9786e60a9993e86ce372867bba535e2c6fc0a0bb43b9074ba
 ARG APP_VERSION
 ARG APP_COMMIT
 LABEL org.opencontainers.image.source="https://github.com/D10Scot/jackett-hardened" \
