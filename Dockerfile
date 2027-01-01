@@ -17,7 +17,7 @@ RUN git clone --depth 1 --branch "${APP_VERSION}" https://github.com/Jackett/Jac
 # Stage 2: framework-dependent publish of the server only (no updater, service, tray or tests). The runtime comes from the
 # DHI aspnetcore base, not from NuGet runtime packs. Restore is locked: locks/<project>/packages.lock.json carry the NuGet content
 # hashes (upstream commits no lock files); regenerate with scripts/gen-lock.sh.
-FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:b168789173fb5fdab4a1ac43a137c4b292a336c3eef56fc7830cf921f97745c9 AS build
+FROM dhi.io/dotnet:11.0.101-sdk-debian13@sha256:385fbef099137e035242f4b7733d937c481e69455f6618435faa9bf9d687b299 AS build
 ARG APP_VERSION
 ARG APP_COMMIT
 ARG TARGETARCH
